@@ -37,6 +37,8 @@ public class AboutMeModel : PageModel
 
     public Author CurrentAuthor { get; private set; } = null!;
 
+    public bool InformationLoaded { get; private set; }
+
     public List<Observation> Observations { get; private set; } = new();
 
     public List<Comment> Comments { get; private set; } = new();
@@ -48,18 +50,36 @@ public class AboutMeModel : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        var author = await _userManager.GetUserAsync(User);
+        try
+        {
+            var author = await _userManager.GetUserAsync(User);
 
-        if (author == null)
-            return Challenge();
+            if (author == null)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Your account could not be found. Please log in again.");
 
-        await LoadInformationAsync(author);
+                return Page();
+            }
+
+            await LoadInformationAsync(author);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not load personal information.");
+
+            ModelState.AddModelError(
+                "",
+                "Your personal information could not be loaded. Please try again later.");
+        }
 
         return Page();
     }
 
     private async Task LoadInformationAsync(Author author)
     {
+        InformationLoaded = false;
         CurrentAuthor = author;
 
         Observations = await _db.Observations
@@ -81,14 +101,53 @@ public class AboutMeModel : PageModel
             .ToListAsync();
 
         Logins = await _userManager.GetLoginsAsync(author);
+
+        InformationLoaded = true;
+    }
+
+    private async Task TryLoadInformationAsync(Author author)
+    {
+        try
+        {
+            await LoadInformationAsync(author);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not reload personal information.");
+
+            ModelState.AddModelError(
+                "",
+                "Your personal information could not be loaded. Please try again later.");
+        }
     }
 
     public async Task<IActionResult> OnPostForgetAsync(string? choice)
     {
-        var author = await _userManager.GetUserAsync(User);
+        Author? author;
+
+        try
+        {
+            author = await _userManager.GetUserAsync(User);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Could not identify the current user.");
+
+            ModelState.AddModelError(
+                "",
+                "Your account could not be loaded. Please try again later.");
+
+            return Page();
+        }
 
         if (author == null)
-            return Challenge();
+        {
+            ModelState.AddModelError(
+                "",
+                "Your account could not be found. Please log in again.");
+
+            return Page();
+        }
 
         if (choice != "keep" && choice != "delete")
         {
@@ -96,103 +155,109 @@ public class AboutMeModel : PageModel
                 "",
                 "Please choose what happens to your observations.");
 
-            await LoadInformationAsync(author);
-
+            await TryLoadInformationAsync(author);
             return Page();
         }
 
-        await using var transaction =
-            await _db.Database.BeginTransactionAsync();
+        var imagePaths = new List<string>();
 
-        var observationIds = await _db.Observations
-            .Where(o => o.AuthorId == author.Id)
-            .Select(o => o.PostId)
-            .ToListAsync();
-
-        var imagePaths = choice == "delete"
-            ? await _db.Observations
-                .Where(o =>
-                    o.AuthorId == author.Id &&
-                    o.ImgPath != null)
-                .Select(o => o.ImgPath!)
-                .ToListAsync()
-            : new List<string>();
-
-        // Delete the user's comments and proposals.
-        await _db.Comments
-            .Where(c => c.AuthorId == author.Id)
-            .ExecuteDeleteAsync();
-
-        await _db.Proposals
-            .Where(p => p.AuthorId == author.Id)
-            .ExecuteDeleteAsync();
-
-        if (choice == "keep")
+        try
         {
-            if (observationIds.Count > 0)
+            await using var transaction =
+                await _db.Database.BeginTransactionAsync();
+
+            var observationIds = await _db.Observations
+                .Where(o => o.AuthorId == author.Id)
+                .Select(o => o.PostId)
+                .ToListAsync();
+
+            if (choice == "delete")
             {
-                // Use one shared anonymous author for preserved observations.
-                var deletedAuthor = await _db.Authors
-                    .FirstOrDefaultAsync(a =>
-                        a.Name == "deleted user" &&
-                        a.Email == DeletedAuthorEmail &&
-                        a.UserName == null);
-
-                if (deletedAuthor == null)
-                {
-                    deletedAuthor = new Author
-                    {
-                        Name = "Deleted User",
-                        Email = DeletedAuthorEmail
-                    };
-
-                    _db.Authors.Add(deletedAuthor);
-
-                    await _db.SaveChangesAsync();
-                }
-
-                int deletedAuthorId = deletedAuthor.Id;
-
-                await _db.Observations
-                    .Where(o => o.AuthorId == author.Id)
-                    .ExecuteUpdateAsync(setters =>
-                        setters.SetProperty(
-                            o => o.AuthorId,
-                            deletedAuthorId));
+                imagePaths = await _db.Observations
+                    .Where(o =>
+                        o.AuthorId == author.Id &&
+                        o.ImgPath != null)
+                    .Select(o => o.ImgPath!)
+                    .ToListAsync();
             }
-        }
-        else
-        {
-            // Delete observations and their related comments and proposals.
+
+            // Remove the user's comments and proposals.
             await _db.Comments
-                .Where(c => observationIds.Contains(c.ObservationId))
+                .Where(c => c.AuthorId == author.Id)
                 .ExecuteDeleteAsync();
 
             await _db.Proposals
-                .Where(p => observationIds.Contains(p.ObservationId))
+                .Where(p => p.AuthorId == author.Id)
                 .ExecuteDeleteAsync();
 
-            await _db.Observations
-                .Where(o => o.AuthorId == author.Id)
-                .ExecuteDeleteAsync();
+            if (choice == "keep")
+            {
+                if (observationIds.Count > 0)
+                {
+                    var deletedAuthor = await _db.Authors
+                        .FirstOrDefaultAsync(a =>
+                            a.Name == "Deleted User" &&
+                            a.Email == DeletedAuthorEmail &&
+                            a.UserName == null);
+
+                    if (deletedAuthor == null)
+                    {
+                        deletedAuthor = new Author
+                        {
+                            Name = "Deleted User",
+                            Email = DeletedAuthorEmail
+                        };
+
+                        _db.Authors.Add(deletedAuthor);
+                        await _db.SaveChangesAsync();
+                    }
+
+                    int deletedAuthorId = deletedAuthor.Id;
+
+                    await _db.Observations
+                        .Where(o => o.AuthorId == author.Id)
+                        .ExecuteUpdateAsync(setters =>
+                            setters.SetProperty(
+                                o => o.AuthorId,
+                                deletedAuthorId));
+                }
+            }
+            else
+            {
+                // Remove observations and anything attached to them.
+                await _db.Comments
+                    .Where(c => observationIds.Contains(c.ObservationId))
+                    .ExecuteDeleteAsync();
+
+                await _db.Proposals
+                    .Where(p => observationIds.Contains(p.ObservationId))
+                    .ExecuteDeleteAsync();
+
+                await _db.Observations
+                    .Where(o => o.AuthorId == author.Id)
+                    .ExecuteDeleteAsync();
+            }
+            var result = await _userManager.DeleteAsync(author);
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Identity could not delete the account.");
+            }
+
+            await transaction.CommitAsync();
         }
-
-        var result = await _userManager.DeleteAsync(author);
-
-        if (!result.Succeeded)
+        catch (Exception ex)
         {
-            await transaction.RollbackAsync();
+            _logger.LogError(ex, "Could not complete account deletion.");
 
             ModelState.AddModelError(
                 "",
-                "Could not delete your account. Please try again.");
+                "Your account could not be deleted. Please try again later.");
 
-            await LoadInformationAsync(author);
-
+            await TryLoadInformationAsync(author);
             return Page();
         }
-
-        await transaction.CommitAsync();
 
         await _signInManager.SignOutAsync();
 
