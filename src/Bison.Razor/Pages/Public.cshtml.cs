@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Razor.Pages;
 
@@ -44,6 +45,7 @@ public class PublicModel : PageModel
     public string? SelectedTaxonName { get; set; }
 
     [BindProperty]
+    [Required(ErrorMessage = "A description is required.")]
     public string InputObs { get; set; } = "";
 
     [BindProperty]
@@ -122,8 +124,7 @@ public class PublicModel : PageModel
                 "Please select a valid taxon.");
         }
 
-        if (string.IsNullOrWhiteSpace(InputObs) ||
-            InputObs.Length >= 200)
+        if (InputObs?.Length >= 200)
         {
             ModelState.AddModelError(
                 nameof(InputObs),
