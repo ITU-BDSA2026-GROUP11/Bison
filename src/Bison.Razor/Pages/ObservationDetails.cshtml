@@ -10,7 +10,10 @@
     bool HasDisplayName(string? author) =>
         !string.IsNullOrWhiteSpace(author)
         && !author.Contains('@')
-        && !string.Equals(author, "Unknown user", StringComparison.OrdinalIgnoreCase);
+        && !string.Equals(
+            author,
+            "Unknown user",
+            StringComparison.OrdinalIgnoreCase);
 }
 
 <div>
@@ -22,7 +25,9 @@
                 <strong>
                     @if (HasDisplayName(obs.Author))
                     {
-                        <a href="/obs/@Uri.EscapeDataString(obs.Author!)">@obs.Author</a>
+                        <a href="/obs/@Uri.EscapeDataString(obs.Author!)">
+                            @obs.Author
+                        </a>
                     }
                     else
                     {
@@ -33,9 +38,26 @@
                 @obs.Text
                 <small>&mdash; @obs.TimeStamp</small>
             </p>
+
             @if (!string.IsNullOrWhiteSpace(obs.ImgPath))
             {
-            <img src="/@obs.ImgPath" alt="Image" width="350" />
+                <img src="/@obs.ImgPath" alt="Observation picture" width="350" />
+
+                @* Display the Creative Commons license under the picture *@
+                @if (!string.IsNullOrWhiteSpace(obs.ImageLicense))
+                {
+                    <p>
+                        License:
+                        <a href="https://creativecommons.org/licenses/@(obs.ImageLicense)/4.0/" target="_blank"
+                           rel="noopener noreferrer">
+                            CC @obs.ImageLicense.ToUpperInvariant() 4.0
+                        </a>
+                    </p>
+                }
+                else
+                {
+                    <p>License not specified (older upload).</p>
+                }
             }
         </li>
     </ul>
@@ -57,7 +79,9 @@
                         <strong>
                             @if (HasDisplayName(proposal.Author))
                             {
-                                <a href="/obs/@Uri.EscapeDataString(proposal.Author!)">@proposal.Author</a>
+                                <a href="/obs/@Uri.EscapeDataString(proposal.Author!)">
+                                    @proposal.Author
+                                </a>
                             }
                             else
                             {
@@ -110,7 +134,9 @@
     else
     {
         <p>
-            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@($"/ob/{obs.PostId}")">Log in</a>
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@($"/ob/{obs.PostId}")">
+                Log in
+            </a>
             to propose another animal.
         </p>
     }
@@ -127,7 +153,9 @@
                         <strong>
                             @if (HasDisplayName(comment.Author))
                             {
-                                <a href="/obs/@Uri.EscapeDataString(comment.Author!)">@comment.Author</a>
+                                <a href="/obs/@Uri.EscapeDataString(comment.Author!)">
+                                    @comment.Author
+                                </a>
                             }
                             else
                             {
@@ -170,7 +198,9 @@
     else
     {
         <p>
-            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@($"/ob/{obs.PostId}")">Log in</a>
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@($"/ob/{obs.PostId}")">
+                Log in
+            </a>
             to add a comment.
         </p>
     }

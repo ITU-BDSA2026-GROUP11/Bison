@@ -2,16 +2,21 @@
 @model Bison.Razor.Pages.PublicModel
 @using Bison.Core.Models
 @using Microsoft.AspNetCore.Identity
+
 @inject UserManager<Author> UserManager
+
 @{
     ViewData["Title"] = "Bison";
     Layout = "Shared/_Layout";
 
     // Keeps the taxon filter in the paging links
-    var taxonQuery = Model.SelectedTaxonId.HasValue ? $"&taxon={Model.SelectedTaxonId}" : "";
+    var taxonQuery = Model.SelectedTaxonId.HasValue
+        ? $"&taxon={Model.SelectedTaxonId}"
+        : "";
+
     var currentAuthor = User.Identity?.IsAuthenticated == true
-    ? await UserManager.GetUserAsync(User)
-    : null;
+        ? await UserManager.GetUserAsync(User)
+        : null;
 
     var displayName = !string.IsNullOrWhiteSpace(currentAuthor?.Name)
         ? currentAuthor.Name
@@ -19,46 +24,103 @@
 }
 
 <div>
-    <h2> Public Timeline </h2>
+    <h2>Public Timeline</h2>
+
     @if (User.Identity?.IsAuthenticated == true)
     {
         <div class="observationbox">
             <h3>What did you see, @displayName?</h3>
+
             <form method="post" enctype="multipart/form-data">
-                <input style="float: left" type="text" asp-for="Text" name="InputObs" data-testid="observation-text" />
+                <input type="text" asp-for="InputObs" data-testid="observation-text"
+                       placeholder="Describe your observation" />
+
                 <select asp-for="SelectedTaxonId" data-testid="observation-taxon">
                     <option value="">Select a taxon...</option>
+
                     @foreach (var taxon in Model.Taxa)
                     {
-                        <option value="@taxon.TaxonId">@taxon.Name</option>
+                        <option value="@taxon.TaxonId">
+                            @taxon.Name
+                        </option>
                     }
                 </select>
-                <input type="file" id="imageFile" asp-for="InputPhoto" name="InputPhoto"
-                       onchange="return imageValidation()" />
+
+                <p>
+                    <label for="imageFile">
+                        Picture (optional)
+                    </label>
+
+                    <input type="file" id="imageFile" asp-for="InputPhoto" accept=".png,.jpg,.jpeg"
+                           onchange="imageValidation()" />
+                </p>
+
+                <p>
+                    <label for="imageLicense">
+                        Creative Commons license
+                        (required when uploading a picture)
+                    </label>
+
+                    <select id="imageLicense" asp-for="SelectedImageLicense" data-testid="image-license">
+                        <option value="">
+                            Select a license...
+                        </option>
+                        <option value="by">
+                            CC BY 4.0
+                        </option>
+                        <option value="by-sa">
+                            CC BY-SA 4.0
+                        </option>
+                        <option value="by-nd">
+                            CC BY-ND 4.0
+                        </option>
+                        <option value="by-nc">
+                            CC BY-NC 4.0
+                        </option>
+                        <option value="by-nc-sa">
+                            CC BY-NC-SA 4.0
+                        </option>
+                        <option value="by-nc-nd">
+                            CC BY-NC-ND 4.0
+                        </option>
+                    </select>
+                </p>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div asp-validation-summary="All" class="error" role="alert"></div>
+                }
+
                 <input type="submit" value="Share" data-testid="observation-submit" />
             </form>
-
         </div>
     }
-            
-       
 
     <form method="get" class="taxon-filter">
         <label for="taxon">Filter by taxon:</label>
+
         <select id="taxon" name="taxon" onchange="this.form.submit()">
             <option value="">All taxa</option>
+
             @foreach (var taxon in Model.Taxa)
             {
-                <option value="@taxon.TaxonId" selected="@(taxon.TaxonId == Model.SelectedTaxonId)">@taxon.Name</option>
+                <option value="@taxon.TaxonId" selected="@(taxon.TaxonId == Model.SelectedTaxonId)">
+                    @taxon.Name
+                </option>
             }
         </select>
-        <noscript><button type="submit">Filter</button></noscript>
+
+        <noscript>
+            <button type="submit">Filter</button>
+        </noscript>
     </form>
 
     @if (Model.SelectedTaxonName != null)
     {
         <p>
-            Showing observations of <strong>@Model.SelectedTaxonName</strong> and its subtaxa.
+            Showing observations of
+            <strong>@Model.SelectedTaxonName</strong>
+            and its subtaxa.
             <a href="/">Show all</a>
         </p>
     }
@@ -71,17 +133,45 @@
                 <li>
                     <p>
                         <strong>
-                            <a href="/obs/@obs.Author">@obs.Author</a>
+                            <a href="/obs/@Uri.EscapeDataString(obs.Author)">
+                                @obs.Author
+                            </a>
                         </strong>
+
                         @obs.Text
-                        <small>&mdash; <a href="/ob/@obs.PostId">@obs.TimeStamp</a></small>
+
+                        <small>
+                            &mdash;
+                            <a href="/ob/@obs.PostId">
+                                @obs.TimeStamp
+                            </a>
+                        </small>
                     </p>
-                    @if (!string.IsNullOrEmpty(obs.ImgPath))
+
+                    @if (!string.IsNullOrWhiteSpace(obs.ImgPath))
                     {
-                        //string path = "/" + @obs.ImgPath;
-                        <img src="@obs.ImgPath" alt="Image" width="250px" />
+                        @* //string path = "/" + @obs.ImgPath; *@
+
+                        <img src="/@obs.ImgPath" alt="Observation picture" width="250" />
+
+                        // License appears underneath the picture
+                        @if (!string.IsNullOrWhiteSpace(obs.ImageLicense))
+                        {
+                            <p>
+                                License:
+                                <a href="https://creativecommons.org/licenses/@(obs.ImageLicense)/4.0/" target="_blank"
+                                   rel="noopener noreferrer">
+                                    CC @obs.ImageLicense.ToUpperInvariant() 4.0
+                                </a>
+                            </p>
+                        }
+                        else
+                        {
+                            <p>
+                                License not specified (older upload).
+                            </p>
+                        }
                     }
-                    
                 </li>
             }
         </ul>
@@ -90,27 +180,32 @@
     {
         <em>There are no observations so far.</em>
     }
+
     @if (Model.CurrentPage > 1)
     {
-        <a href="?page=@(Model.CurrentPage - 1)@taxonQuery">Previous</a>
+        <a href="?page=@(Model.CurrentPage - 1)@taxonQuery">
+            Previous
+        </a>
     }
 
-    <a href="?page=@(Model.CurrentPage + 1)@taxonQuery">Next</a>
+    <a href="?page=@(Model.CurrentPage + 1)@taxonQuery">
+        Next
+    </a>
 </div>
 
 <script>
     function imageValidation() {
         var imageInput = document.getElementById('imageFile');
         var imagePath = imageInput.value;
+        var licenseSelect = document.getElementById('imageLicense');
         var validExtensions = /(\.jpg|\.jpeg|\.png)$/i;
 
-        if (!validExtensions.exec(imagePath)) {
+        if (imagePath && !validExtensions.test(imagePath)) {
             alert('Please upload a .png, .jpg, or .jpeg file');
             imageInput.value = '';
-            return false;
         }
-        else {
-            return true;
-        }
+
+        // A license is required only when a picture is selected
+        licenseSelect.required = imageInput.files.length > 0;
     }
 </script>

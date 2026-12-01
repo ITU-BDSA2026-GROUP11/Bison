@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Http;
 
 namespace Bison.Core.Models;
@@ -18,5 +19,9 @@ public class Observation : Post
     // Taxon proposals for this observation
     public List<Proposal> Proposals { get; set; } = new();
 
-    public string? ImgPath {get; set;}
+    // Path to the uploaded picture
+    public string? ImgPath { get; set; }
+
+    // Creative Commons license chosen for the picture
+    public string? ImageLicense { get; set; }
 }
