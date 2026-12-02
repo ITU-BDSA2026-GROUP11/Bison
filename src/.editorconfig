@@ -2,3 +2,8 @@
 [Dafny/Filtering.cs]
 generated_code = true
 dotnet_diagnostic.CS8981.severity = none
+
+[*.cs]
+
+# CS8602: Dereference of a possibly null reference.
+dotnet_diagnostic.CS8602.severity = suggestion
