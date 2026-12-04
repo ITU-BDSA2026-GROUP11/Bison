@@ -22,13 +22,13 @@ public class ObservationTests
     }
 
     [Fact]
-    public async void ObservationIsAdded()
+    public async Task ObservationIsAdded()
     {
         var repo = new dummyRepository();
         
         var service = new ObservationService(repo, _service);
 
-        service.addObservation("Hello world", 7, 7, "ImagePath.png");
+        await service.addObservation("Hello world", 7, 7, "ImagePath.png");
 
         var Observations = service.GetObservations();
 
