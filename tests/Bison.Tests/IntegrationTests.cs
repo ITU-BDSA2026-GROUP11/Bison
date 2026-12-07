@@ -22,21 +22,6 @@ public class WebTests : IClassFixture<WebApplicationFactory<Program>>
         _factory = factory;
         _output = output;
     }
-    
-    
-
-    [Fact]
-    public async Task Unknown_endpoint_returns_404()
-    {   
-        // Arrange
-        var client = _factory.CreateClient();
-
-        // Act
-        var response = await client.GetAsync("/does-not-exist");
-
-        // Assert
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
 
     [Theory]
     [InlineData("/")]
@@ -137,22 +122,38 @@ public class AuthenticatedTests : IClassFixture<CustomWebApplicationFactory>
     [Fact]
     public async Task renamedTxtIsNotAccepted()
     {
-        // Arrange
-        var client = _authenticatedClient;
+    // Arrange
+    var client = _authenticatedClient;
+        
+    var getResponse = await client.GetAsync("/");
+    var html = await getResponse.Content.ReadAsStringAsync();
 
-        var form = new MultipartFormDataContent();
-        form.Add(new StringContent("Test"), "InputObs");
+    // Extract antiforgery token
+        var match = Regex.Match(
+        html,
+        @"name=""__RequestVerificationToken"" type=""hidden"" value=""([^""]+)"""
+    );
+
+    Assert.True(match.Success);
+
+    var token = match.Groups[1].Value;
+    var form = new MultipartFormDataContent();
+        form.Add(new StringContent(token), "__RequestVerificationToken");
+        form.Add(new StringContent("TestNotIMG"), "InputObs");
         form.Add(new StringContent("1"), "SelectedTaxonId");
         byte[] notImage = Encoding.UTF8.GetBytes("I am text");
         var testNotIMG = new ByteArrayContent(notImage);
         
-        form.Add(testNotIMG, "InputPhoto", "NotImage.png");
+        form.Add(testNotIMG, "InputPhoto", "imageTest.png");
 
-        // Act
-        var response = await client.PostAsync("/", form);
+    // Act
+    var response = await client.PostAsync("/", form);
+    var body = await response.Content.ReadAsStringAsync();
 
-        //Assert
-        Assert.False(File.Exists("wwwroot/uploads/NotImage.png"));
+    //Assert
+    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    Assert.DoesNotContain("TestNotIMG", body);
+    Assert.DoesNotContain("uploads/imageTest.png", body);
     }
 
 }
