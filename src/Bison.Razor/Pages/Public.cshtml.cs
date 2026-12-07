@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.AspNetCore.Components.Forms;
 
 namespace Bison.Razor.Pages;
-
 public class PublicModel : PageModel
 {
     private readonly IObservationService _service;
@@ -71,6 +70,7 @@ public class PublicModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        //throw new Exception("Reached OnPostAsync");
 
         Console.WriteLine("Hello world");
         var currentlyUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -89,6 +89,9 @@ public class PublicModel : PageModel
             {
             await using var stream = new FileStream(finalPath, FileMode.Create);
             await InputPhoto.CopyToAsync(stream);
+            } else if (!isImgValid)
+            {
+            ModelState.AddModelError("", "Please select a valid image format");
             }
         }
 
@@ -98,6 +101,8 @@ public class PublicModel : PageModel
             ModelState.AddModelError("", "Please select a taxon.");
             return Page();
         }
+
+        
 
         int obsLength = InputObs.Length;
         if (isImgValid && !string.IsNullOrEmpty(InputObs) && obsLength < 200)
