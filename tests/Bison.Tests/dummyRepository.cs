@@ -84,7 +84,8 @@ public class dummyRepository : IPostRepository
             PostId = TestObservation.PostId,
             Text = TestObservation.Text,
             Author = "Seuss",
-            TimeStamp = TestObservation.TimeStamp.ToString("MM/dd/yy H:mm:ss")
+            TimeStamp = TestObservation.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
+            ImgPath = TestObservation.ImgPath
         });
 
     }

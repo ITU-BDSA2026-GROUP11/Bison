@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Text;
 using Xunit.Abstractions;
 using System.Text.RegularExpressions;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 
 namespace Bison.Tests;
 
@@ -79,6 +80,12 @@ public class AuthenticatedTests : IClassFixture<CustomWebApplicationFactory>
     {
     // Arrange
     var client = _authenticatedClient;
+    var imagePath = Path.Combine("wwwroot", "uploads", "imageTest.png");
+
+    if (File.Exists(imagePath))
+    {
+    File.Delete(imagePath);
+    }
         
     var getResponse = await client.GetAsync("/");
     var html = await getResponse.Content.ReadAsStringAsync();
@@ -124,6 +131,12 @@ public class AuthenticatedTests : IClassFixture<CustomWebApplicationFactory>
     {
     // Arrange
     var client = _authenticatedClient;
+    var imagePath = Path.Combine("wwwroot", "uploads", "NotimageTest.png");
+
+    if (File.Exists(imagePath))
+    {
+    File.Delete(imagePath);
+    }
         
     var getResponse = await client.GetAsync("/");
     var html = await getResponse.Content.ReadAsStringAsync();
@@ -144,7 +157,7 @@ public class AuthenticatedTests : IClassFixture<CustomWebApplicationFactory>
         byte[] notImage = Encoding.UTF8.GetBytes("I am text");
         var testNotIMG = new ByteArrayContent(notImage);
         
-        form.Add(testNotIMG, "InputPhoto", "imageTest.png");
+        form.Add(testNotIMG, "InputPhoto", "NotimageTest.png");
 
     // Act
     var response = await client.PostAsync("/", form);
@@ -153,7 +166,7 @@ public class AuthenticatedTests : IClassFixture<CustomWebApplicationFactory>
     //Assert
     Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     Assert.DoesNotContain("TestNotIMG", body);
-    Assert.DoesNotContain("uploads/imageTest.png", body);
+    Assert.DoesNotContain("uploads/NotimageTest.png", body);
     }
 
 }
