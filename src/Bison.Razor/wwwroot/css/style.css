@@ -185,6 +185,7 @@ div.page div.observationbox {
   border-radius: 2px;
   -moz-border-radius: 5px;
   -webkit-border-radius: 5px;
+  display: flow-root;
 }
 
 div.page div.observationbox h3 {
