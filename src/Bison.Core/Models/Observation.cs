@@ -10,6 +10,7 @@ public class Observation : Post
     // Taxon associated with the observation
     public Taxon Taxon { get; set; } = null!;
 
+    // Keeps getTaxon for compatibility with the Dafny filtering code.
     public Taxon getTaxon() => Taxon;
 
     // Comments on this observation

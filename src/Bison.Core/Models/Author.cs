@@ -6,6 +6,7 @@ namespace Bison.Core.Models;
 public class Author : IdentityUser<int>
 {
 
+// Keeps AuthorId for compatibility with older code while using Identity's Id.
     [NotMapped]
     public int AuthorId
     {
