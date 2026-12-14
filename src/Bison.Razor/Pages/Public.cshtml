@@ -10,17 +10,11 @@
     Layout = "Shared/_Layout";
 
     // Keeps the taxon filter in the paging links
-    var taxonQuery = Model.SelectedTaxonId.HasValue
-        ? $"&taxon={Model.SelectedTaxonId}"
-        : "";
+    var taxonQuery = Model.SelectedTaxonId.HasValue ? $"&taxon={Model.SelectedTaxonId}" : "";
 
-    var currentAuthor = User.Identity?.IsAuthenticated == true
-        ? await UserManager.GetUserAsync(User)
-        : null;
+    var currentAuthor = User.Identity?.IsAuthenticated == true ? await UserManager.GetUserAsync(User) : null;
 
-    var displayName = !string.IsNullOrWhiteSpace(currentAuthor?.Name)
-        ? currentAuthor.Name
-        : "User";
+    var displayName = !string.IsNullOrWhiteSpace(currentAuthor?.Name) ? currentAuthor.Name : "User";
 }
 
 <div>
@@ -46,12 +40,15 @@
                     }
                 </select>
 
+                <input type="text" asp-for="InputLocation" placeholder="Where? (optional)" aria-label="Location (optional)"
+                       data-testid="observation-location" />
+
                 <p>
                     <label for="imageFile">
                         Picture (optional)
                     </label>
 
-                    <input type="file" id="imageFile" asp-for="InputPhoto" accept=".png,.jpg,.jpeg"
+                    <input type="file" id="imageFile" name="InputPhoto" accept=".png,.jpg,.jpeg"
                            onchange="imageValidation()" />
                 </p>
 
@@ -62,27 +59,13 @@
                     </label>
 
                     <select id="imageLicense" asp-for="SelectedImageLicense" data-testid="image-license">
-                        <option value="">
-                            Select a license...
-                        </option>
-                        <option value="by">
-                            CC BY 4.0
-                        </option>
-                        <option value="by-sa">
-                            CC BY-SA 4.0
-                        </option>
-                        <option value="by-nd">
-                            CC BY-ND 4.0
-                        </option>
-                        <option value="by-nc">
-                            CC BY-NC 4.0
-                        </option>
-                        <option value="by-nc-sa">
-                            CC BY-NC-SA 4.0
-                        </option>
-                        <option value="by-nc-nd">
-                            CC BY-NC-ND 4.0
-                        </option>
+                        <option value="">Select a license...</option>
+                        <option value="by">CC BY 4.0</option>
+                        <option value="by-sa">CC BY-SA 4.0</option>
+                        <option value="by-nd">CC BY-ND 4.0</option>
+                        <option value="by-nc">CC BY-NC 4.0</option>
+                        <option value="by-nc-sa">CC BY-NC-SA 4.0</option>
+                        <option value="by-nc-nd">CC BY-NC-ND 4.0</option>
                     </select>
                 </p>
 
@@ -91,8 +74,6 @@
                     <div asp-validation-summary="All" class="error" role="alert"></div>
                 }
 
-                <input type="text" asp-for="InputLocation" placeholder="Where? (optional)" aria-label="Location (optional)" data-testid="observation-location" />
-                <input type="file" id="imageFile" asp-for="InputPhoto" name="InputPhoto" onchange="return imageValidation()" />
                 <input type="submit" value="Share" data-testid="observation-submit" />
             </form>
             @if (Model.LocationError != null)
@@ -158,12 +139,10 @@
 
                     @if (!string.IsNullOrWhiteSpace(obs.ImgPath))
                     {
-                        @* //string path = "/" + @obs.ImgPath; *@
-
                         <img src="/@obs.ImgPath" alt="Observation picture" width="250" />
 
-                        // License appears underneath the picture
-                        @if (!string.IsNullOrWhiteSpace(obs.ImageLicense))
+                        // Shows the license under the picture
+                        if (!string.IsNullOrWhiteSpace(obs.ImageLicense))
                         {
                             <p>
                                 License:
@@ -213,7 +192,7 @@
             imageInput.value = '';
         }
 
-        // A license is required only when a picture is selected
+        // Requires a license when a picture is selected
         licenseSelect.required = imageInput.files.length > 0;
     }
 </script>
