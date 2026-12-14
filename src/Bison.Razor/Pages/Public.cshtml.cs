@@ -1,5 +1,4 @@
-﻿
-using Bison.Core.Models;
+﻿using Bison.Core.Models;
 using Bison.Infastructure;
 using Bison.Infastructure.DTO;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +16,7 @@ public class PublicModel : PageModel
     private readonly IWebHostEnvironment _env;
     private readonly ILogger<PublicModel> _logger;
 
-    // Only these six Creative Commons licenses are allowed
+    // Valid Creative Commons licenses
     private static readonly HashSet<string> ValidLicenses = new()
     {
         "by",
@@ -34,14 +33,11 @@ public class PublicModel : PageModel
 
     public string Text { get; set; } = "";
 
-    // All taxa for the taxon selector
     public List<TaxonDTO> Taxa { get; set; } = new();
 
-    // The taxon currently filtered by, or null when showing all observations
     [BindProperty]
     public int? SelectedTaxonId { get; set; }
 
-    // Display name of the selected taxon, or null when showing all observations
     public string? SelectedTaxonName { get; set; }
 
     [BindProperty]
@@ -51,22 +47,15 @@ public class PublicModel : PageModel
     [BindProperty]
     public IFormFile? InputPhoto { get; set; }
 
-    // License selected in the upload form
     [BindProperty]
     public string? SelectedImageLicense { get; set; }
 
+    [BindProperty]
+    public string? InputLocation { get; set; }
 
-    // Optional location typed into the observation form
-    [BindProperty] public string? InputLocation { get; set; }
-
-    // Shown under the observation form when the location is invalid
     public string? LocationError { get; set; }
 
-    public PublicModel(
-        IObservationService service,
-        BisonDBContext db,
-        IWebHostEnvironment env,
-        ILogger<PublicModel> logger)
+    public PublicModel(IObservationService service, BisonDBContext db, IWebHostEnvironment env, ILogger<PublicModel> logger)
     {
         _service = service;
         _db = db;
@@ -74,35 +63,21 @@ public class PublicModel : PageModel
         _logger = logger;
     }
 
-    // Gets the page number and optional taxon from the URL, for example ?page=2&taxon=5
-    public ActionResult OnGet(
-        [FromQuery] int? page,
-        [FromQuery] int? taxon)
+    public ActionResult OnGet([FromQuery] int? page, [FromQuery] int? taxon)
     {
-        // If no page is given, use page 1
-        CurrentPage = page ?? 1;
-
-        // Prevent page 0 or negative page numbers
-        if (CurrentPage < 1)
-        {
-            CurrentPage = 1;
-        }
+        // Use page 1 if no valid page is given
+        CurrentPage = Math.Max(1, page ?? 1);
 
         Taxa = _service.GetAllTaxa();
         SelectedTaxonId = taxon;
 
         if (taxon.HasValue)
         {
-            // Filter by the taxon and its subtaxa, using the verified filter
-            Observations = _service.GetObservationsByTaxon(
-                taxon.Value, CurrentPage);
-
-            SelectedTaxonName = Taxa
-                .FirstOrDefault(t => t.TaxonId == taxon.Value)?.Name;
+            Observations = _service.GetObservationsByTaxon(taxon.Value, CurrentPage);
+            SelectedTaxonName = Taxa.FirstOrDefault(t => t.TaxonId == taxon.Value)?.Name;
         }
         else
         {
-            // Gets only the observations for the requested page
             Observations = _service.GetObservations(CurrentPage);
         }
 
@@ -113,8 +88,7 @@ public class PublicModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var currentlyUserId =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentlyUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (!int.TryParse(currentlyUserId, out int authorId))
         {
@@ -123,32 +97,26 @@ public class PublicModel : PageModel
 
         Taxa = _service.GetAllTaxa();
 
-        if (SelectedTaxonId == null ||
-            !Taxa.Any(t => t.TaxonId == SelectedTaxonId.Value))
+        // Check if the selected taxon is valid
+        if (SelectedTaxonId == null || !Taxa.Any(t => t.TaxonId == SelectedTaxonId.Value))
         {
-            ModelState.AddModelError(
-                nameof(SelectedTaxonId),
-                "Please select a valid taxon.");
+            ModelState.AddModelError(nameof(SelectedTaxonId), "Please select a valid taxon.");
         }
 
+        // Check the observation length
         if (InputObs?.Length >= 200)
         {
-            ModelState.AddModelError(
-                nameof(InputObs),
-                "Write an observation shorter than 200 characters.");
+            ModelState.AddModelError(nameof(InputObs), "Write an observation shorter than 200 characters.");
         }
 
-        bool hasImage = InputPhoto != null;
         string? imageExtension = null;
 
-        if (hasImage)
+        if (InputPhoto != null)
         {
-            if (InputPhoto!.Length == 0 ||
-                InputPhoto.Length > 5 * 1024 * 1024)
+            // Check the image size
+            if (InputPhoto.Length == 0 || InputPhoto.Length > 5 * 1024 * 1024)
             {
-                ModelState.AddModelError(
-                    nameof(InputPhoto),
-                    "The picture must be smaller than 5 MB.");
+                ModelState.AddModelError(nameof(InputPhoto), "The picture must be smaller than 5 MB.");
             }
             else
             {
@@ -156,19 +124,14 @@ public class PublicModel : PageModel
 
                 if (imageExtension == null)
                 {
-                    ModelState.AddModelError(
-                        nameof(InputPhoto),
-                        "Only PNG and JPG pictures are allowed.");
+                    ModelState.AddModelError(nameof(InputPhoto), "Only PNG and JPG pictures are allowed.");
                 }
             }
 
-            // A picture cannot be uploaded without a valid license
-            if (string.IsNullOrWhiteSpace(SelectedImageLicense) ||
-                !ValidLicenses.Contains(SelectedImageLicense))
+            // Check if a valid license is selected
+            if (string.IsNullOrWhiteSpace(SelectedImageLicense) || !ValidLicenses.Contains(SelectedImageLicense))
             {
-                ModelState.AddModelError(
-                    nameof(SelectedImageLicense),
-                    "Please choose a Creative Commons license for your picture.");
+                ModelState.AddModelError(nameof(SelectedImageLicense), "Please choose a Creative Commons license for your picture.");
             }
         }
 
@@ -183,46 +146,59 @@ public class PublicModel : PageModel
 
         try
         {
-            if (hasImage)
+            if (InputPhoto != null)
             {
-                // Use a unique filename so pictures do not overwrite each other
-                string fileName =
-                    $"{Guid.NewGuid():N}{imageExtension}";
+                // Give the image a unique filename
+                string fileName = $"{Guid.NewGuid():N}{imageExtension}";
 
-                // Old approach:
-                //photoPath = Path.Combine("uploads", InputPhoto.FileName);
-
-                string uploadFolder = Path.Combine(
-                    _env.WebRootPath ??
-                    Path.Combine(_env.ContentRootPath, "wwwroot"),
-                    "uploads");
+                string uploadFolder = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads");
 
                 Directory.CreateDirectory(uploadFolder);
 
                 photoPath = $"uploads/{fileName}";
-                finalPath = Path.Combine(uploadFolder, fileName);
+                string uploadPath = Path.Combine(uploadFolder, fileName);
 
-                await using var stream = new FileStream(
-                    finalPath, FileMode.CreateNew);
+                await using var stream = new FileStream(uploadPath, FileMode.CreateNew);
+                finalPath = uploadPath;
 
-                await InputPhoto!.CopyToAsync(stream);
+                await InputPhoto.CopyToAsync(stream);
             }
 
-            // Save the picture and its license together
-            var newObservation = new Observation
-            {
-                Text = InputObs.Trim(),
-                AuthorId = authorId,
-                TimeStamp = DateTime.Now,
-                TaxonId = SelectedTaxonId!.Value,
-                ImgPath = photoPath,
-                ImageLicense = hasImage
-                    ? SelectedImageLicense
-                    : null
-            };
+            // Save the observation and license in the same transaction
+            await using var transaction = photoPath != null ? await _db.Database.BeginTransactionAsync() : null;
 
-            _db.Observations.Add(newObservation);
-            await _db.SaveChangesAsync();
+            // Add the observation and validate the location
+            var result = await _service.addObservation(InputObs.Trim(), authorId, SelectedTaxonId!.Value, photoPath, InputLocation);
+
+            if (!result.Succeeded)
+            {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                LocationError = result.ErrorMessage;
+
+                DeleteUploadedImage(finalPath);
+                LoadTimelineAfterError();
+
+                return Page();
+            }
+
+            // Save the image license on the new observation
+            if (photoPath != null)
+            {
+                var observation = await _db.Observations.SingleAsync(o => o.ImgPath == photoPath);
+
+                observation.ImageLicense = SelectedImageLicense;
+
+                await _db.SaveChangesAsync();
+            }
+
+            if (transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
 
             return RedirectToPage("Public");
         }
@@ -230,30 +206,9 @@ public class PublicModel : PageModel
         {
             _logger.LogError(ex, "Could not save observation.");
 
-            // Remove the uploaded picture if saving the observation fails
-            if (finalPath != null)
-            {
-                try
-                {
-                    System.IO.File.Delete(finalPath);
-                }
-                catch (IOException cleanupError)
-                {
-                    _logger.LogWarning(
-                        cleanupError,
-                        "Could not remove failed upload.");
-                }
-                catch (UnauthorizedAccessException cleanupError)
-                {
-                    _logger.LogWarning(
-                        cleanupError,
-                        "Could not remove failed upload.");
-                }
-            }
+            DeleteUploadedImage(finalPath);
 
-            ModelState.AddModelError(
-                "",
-                "Your observation could not be saved. Please try again.");
+            ModelState.AddModelError("", "Your observation could not be saved. Please try again.");
 
             LoadTimelineAfterError();
 
@@ -261,19 +216,21 @@ public class PublicModel : PageModel
         }
     }
 
+    // Load the timeline again after an error
     private void LoadTimelineAfterError()
     {
+        Text = InputObs;
         CurrentPage = 1;
-        Observations = _service.GetObservations(1);
+        Taxa = _service.GetAllTaxa();
+        Observations = _service.GetObservations(CurrentPage);
+
         LoadImageLicenses();
     }
 
-    // Loads licenses even when observations come from the taxon filter
+    // Load the licenses for the observations
     private void LoadImageLicenses()
     {
-        var observationIds = Observations
-            .Select(o => o.PostId)
-            .ToList();
+        var observationIds = Observations.Select(o => o.PostId).ToList();
 
         if (observationIds.Count == 0)
         {
@@ -288,43 +245,39 @@ public class PublicModel : PageModel
 
         foreach (var observation in Observations)
         {
-            if (licenses.TryGetValue(
-                observation.PostId, out var license))
+            if (licenses.TryGetValue(observation.PostId, out var license))
             {
                 observation.ImageLicense = license;
             }
         }
     }
 
-    // Check the file contents, not just its filename
-    private static string? GetImageExtension(IFormFile inputFileImg)
-        int obsLength = InputObs.Length;
-        if (isImgValid && !string.IsNullOrEmpty(InputObs) && obsLength < 200)
-        {
-            var result = await _service.addObservation(InputObs, int.Parse(currentlyUserId), SelectedTaxonId.Value, photoPath, InputLocation);
-
-            if (!result.Succeeded)
-            {
-                // Show the timeline again with the error, and keep what the user typed
-                LocationError = result.ErrorMessage;
-                Text = InputObs;
-                CurrentPage = 1;
-                Taxa = _service.GetAllTaxa();
-                Observations = _service.GetObservations(CurrentPage);
-                return Page();
-            }
-        }
-        return RedirectToPage("Public");
+    // Check if the image is valid
+    public bool isValidImgType(IFormFile InputFileImg)
+    {
+        return GetImageExtension(InputFileImg) != null;
     }
 
-    public bool isValidImgType(IFormFile InputFileImg)
+    // Check the actual contents of the image
+    private static string? GetImageExtension(IFormFile inputFileImg)
     {
         byte[] checkFileBytes = new byte[8];
 
         using var stream = inputFileImg.OpenReadStream();
 
-        int bytesRead = stream.Read(
-            checkFileBytes, 0, checkFileBytes.Length);
+        int bytesRead = 0;
+
+        while (bytesRead < checkFileBytes.Length)
+        {
+            int read = stream.Read(checkFileBytes, bytesRead, checkFileBytes.Length - bytesRead);
+
+            if (read == 0)
+            {
+                break;
+            }
+
+            bytesRead += read;
+        }
 
         bool isPng =
             bytesRead >= 8 &&
@@ -354,5 +307,27 @@ public class PublicModel : PageModel
         }
 
         return null;
+    }
+
+    // Delete the image if the observation could not be saved
+    private void DeleteUploadedImage(string? finalPath)
+    {
+        if (finalPath == null)
+        {
+            return;
+        }
+
+        try
+        {
+            System.IO.File.Delete(finalPath);
+        }
+        catch (IOException ex)
+        {
+            _logger.LogWarning(ex, "Could not remove failed upload.");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _logger.LogWarning(ex, "Could not remove failed upload.");
+        }
     }
 }
