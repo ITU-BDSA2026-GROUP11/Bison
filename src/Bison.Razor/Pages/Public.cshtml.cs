@@ -8,7 +8,6 @@ using System.Security.Claims;
 using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Razor.Pages;
-
 public class PublicModel : PageModel
 {
     private readonly IObservationService _service;
@@ -140,6 +139,8 @@ public class PublicModel : PageModel
             LoadTimelineAfterError();
             return Page();
         }
+
+        
 
         string? photoPath = null;
         string? finalPath = null;
