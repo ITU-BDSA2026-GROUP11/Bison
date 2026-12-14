@@ -290,6 +290,9 @@ namespace Bison.Infastructure.Migrations
                 {
                     b.HasBaseType("Bison.Core.Models.Post");
 
+                    b.Property<string>("ImageLicense")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ImgPath")
                         .HasColumnType("TEXT");
 

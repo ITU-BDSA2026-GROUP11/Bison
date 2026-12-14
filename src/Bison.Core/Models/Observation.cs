@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+
 using Microsoft.AspNetCore.Http;
 
 namespace Bison.Core.Models;
@@ -19,7 +19,11 @@ public class Observation : Post
     // Taxon proposals for this observation
     public List<Proposal> Proposals { get; set; } = new();
 
-    public string? ImgPath {get; set;}
+    // Path to the uploaded picture
+    public string? ImgPath { get; set; }
+
+    // Creative Commons license chosen for the picture
+    public string? ImageLicense { get; set; }
 
     // Optional place where the animal was observed, for example "Amager Fælled".
     // Null when the user did not give a location.

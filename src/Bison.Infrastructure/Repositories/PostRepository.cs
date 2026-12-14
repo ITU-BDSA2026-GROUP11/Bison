@@ -49,7 +49,10 @@ public class PostRepository : IPostRepository
             Author = GetDisplayName(o.Author),
             Text = o.Text,
             TimeStamp = o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-            ImgPath = !string.IsNullOrWhiteSpace(o.ImgPath)? o.ImgPath: null
+            ImgPath = !string.IsNullOrWhiteSpace(o.ImgPath)
+                ? o.ImgPath
+                : null,
+            ImageLicense = o.ImageLicense
         }).ToList();
     }
 
@@ -82,7 +85,8 @@ public class PostRepository : IPostRepository
             Author = GetDisplayName(o.Author),
             Text = o.Text,
             TimeStamp = o.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
-            ImgPath = o.ImgPath
+            ImgPath = o.ImgPath,
+            ImageLicense = o.ImageLicense
         }).ToList();
     }
 
@@ -105,6 +109,7 @@ public class PostRepository : IPostRepository
             Text = observation.Text,
             TimeStamp = observation.TimeStamp.ToString("MM/dd/yy H:mm:ss"),
             ImgPath = observation.ImgPath,
+            ImageLicense = observation.ImageLicense,
             Location = observation.Location
         };
     }
