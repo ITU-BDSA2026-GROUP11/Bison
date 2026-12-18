@@ -4,7 +4,7 @@ subtitle: "ITU BDSA 2026 Group 11"
 author:
 - "Samuel Bech Gayne, sgay@itu.dk, github: SamBGCode"
 - "Oliver Riis Schytt, olrs@itu.dk, github: Oliver327e"
-- "Torkil á Torkilsheyggi toat@itu.dk github: toat42"
+- "Torkil á Torkilsheyggi, toat@itu.dk, github: toat42"
 numbersections: true
 ---
 
@@ -35,7 +35,7 @@ numbersections: true
 ![Domain model](diagrams/domain_model.pdf)
 -->
 
-![Bison Domain Model.pdf](docs/diagrams/Bison Domain Model.pdf){ width=90% }
+![Bison Domain Model.pdf](docs/diagrams/Bison Domain Model.pdf){ width=100% }
 
 **(To be deleted) Note: Image exist in the repository and will show up when moved to Github**
 
@@ -49,7 +49,8 @@ Observation, Comment and Proposal inherit from Post, while Author inherits from 
 
 <!-- Illustrate the layers of the (onion) architecture and which parts of the code reside in which layer. -->
 
-![Onion Architecture in Bison.pdf](docs/diagrams/Onion Architecture in Bison.pdf){ width=90% }
+
+![Onion Architecture in Bison.pdf](docs/diagrams/Onion Architecture in Bison.pdf){ width=140%}
 
 **(To be deleted) Note: Image exist in the repository and will show up when moved to Github**
 
@@ -66,7 +67,7 @@ Bison is split into three main projects following Onion Architecture:
 
 <!-- Illustrate the server component and where it is deployed, a client component, and how they communicate. -->
 
-![Bison - Architecture of Deployed Application.pdf](docs/diagrams/Bison - Architecture of Deployed Application.pdf){ width = 90% }
+![Bison - Architecture of Deployed Application.pdf](docs/diagrams/Bison - Architecture of Deployed Application.pdf){ width=100% }
 
 Bison is deployed as an ASP.NET Core application on Azure App Service. Users access the application through a web browser
 over HTTPS. The server handles requests and uses Entity Framework Core to access the SQLite database, while uploaded
@@ -357,3 +358,4 @@ We used ChatGPT to investigate an Azure database error through SSH. By checking 
 
 
 <!-- Which LLM(s) were used (or state none). When and how they were used, how generated code was validated, how helpful the responses were, and whether it sped up or slowed down development. -->
+
