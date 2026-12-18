@@ -66,7 +66,7 @@ Bison is split into three main projects following Onion Architecture:
 
 <!-- Illustrate the server component and where it is deployed, a client component, and how they communicate. -->
 
-![Bison - Architecture of Deployed Application.pdf](docs/diagrams/Bison - Architecture of Deployed Application){ width = 90% }
+![Bison - Architecture of Deployed Application.pdf](docs/diagrams/Bison - Architecture of Deployed Application.pdf){ width = 90% }
 
 Bison is deployed as an ASP.NET Core application on Azure App Service. Users access the application through a web browser
 over HTTPS. The server handles requests and uses Entity Framework Core to access the SQLite database, while uploaded
