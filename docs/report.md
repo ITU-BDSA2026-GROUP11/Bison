@@ -27,6 +27,15 @@ header-includes:
 
 **Delete this box before building the PDF.**
 :::
+# Special Note:
+
+
+Our group consist of only 3 members, instead of the normal 4 or 5.
+This was approved by Eduard Kamburjan.
+
+Addationally, there has been smaller conflicts about communication and workload. This has been communicated with Eduard Kamburjan, and we recieved this acknowledgement from Eduard Kamburjan at 05/12:
+"That I perceive the workload distribution today as not critical enough for intervention."
+
 
 # Design and Architecture of Bison
 
@@ -38,7 +47,7 @@ header-includes:
 ![Domain model](diagrams/domain_model.pdf)
 -->
 
-![Bison Domain Model](docs/diagrams/Bison Domain Model.pdf){ width=100% }
+![Bison Domain Model](docs/diagrams/Bison Domain Model.pdf){ width=95% }
 
 Bison's domain model shows how authors, posts, observations, comments, proposals and taxa are connected.
 
@@ -147,26 +156,26 @@ In week 13 we chose our own feature (task 13.1.a): authenticated users can add a
 6. **Merge and deploy:** after review, PR #65 was merged into main on 4 December. The push to main triggered the Azure deployment workflow, which builds, publishes and deploys Bison to Azure App Service.
 
 No new automated tests were added for the location. The feature was tested by hand against each acceptance criterion: no location, a short location, and one over 100 characters. Unit tests for the validation in `ObservationService` would be an obvious improvement.
+
 # Process
 
 ## Build, test, release, and deployment
 
 <!-- UML activity diagram of the GitHub Actions workflows (build, test, release, deploy) + a brief description. -->
 
-
-![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ width=100% }
+![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ height=12cm }
 
 This activity diagram shows our release workflow, where the application is first built, and the test suite run. 
 Should both of these steps succed, the workflow attempts to publish the application into executable files for Windows, Linux, and MacOs.
 When that step concludes, the workflow will then compress the published files into zip files, before creating a release with said zip files.
 
-![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ width=100% }
+![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ height=12cm }
 
 This activity diagram displays the pushing to main trigger being followed by the build and deployment jobs, each shown zoomed in.
 The build job is shown to consist of building and publishing the project, followed by an artifact being uploaded to be used in the deployment step.
 The deployment job is shown here to consist of downloading the result of the build job, followed by logging in and deploying to Azure
 
-![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ width=100% }
+![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ height=12cm }
 
 This activity diagram shows the progression of the test workflow as triggered on git push and pull requests, with the first 3 steps being dedicated to setup, with the following 2 being the verification of the Dafny code and it's compilation into C#. 
 The immediate following step involves the restoration of dependencies before building in the next step.
@@ -187,7 +196,9 @@ There are no outstanding unresolved tasks listed on our project board.
 There were plans to add additional functionality to observation location data, in the form of a map page. Had this page been created, the idea was also to be able to filter and sort observations through said map. This idea was not completed due to time constraints.
 
 #### From issue to main
-![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf) { width=100% }
+
+![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=100% }
+
 When a task was released, it would be added to the project board, along with the requirements for it's completion. 
 The tasks would then be divided amongst the group, either through volunteering or assignment by other group members. 
 Whichever group member was assigned to a given task would then create a branch in git for the task(If code was required), working on that task for a period of time, and if the task was still incomplete after some amount of time, the member would then reach out to other group member(s) for help. 
