@@ -27,13 +27,15 @@ header-includes:
 
 **Delete this box before building the PDF.**
 :::
-# Special Note:
 
+
+**Special Note:**
 
 Our group consist of only 3 members, instead of the normal 4 or 5.
 This was approved by Eduard Kamburjan.
 
 Addationally, there has been smaller conflicts about communication and workload. This has been communicated with Eduard Kamburjan, and we recieved this acknowledgement from Eduard Kamburjan at 05/12:
+
 "That I perceive the workload distribution today as not critical enough for intervention."
 
 
@@ -47,7 +49,7 @@ Addationally, there has been smaller conflicts about communication and workload.
 ![Domain model](diagrams/domain_model.pdf)
 -->
 
-![Bison Domain Model](docs/diagrams/Bison Domain Model.pdf){ width=95% }
+![Domain Model](docs/diagrams/Bison Domain Model.pdf){ width=95% }
 
 Bison's domain model shows how authors, posts, observations, comments, proposals and taxa are connected.
 
@@ -94,8 +96,9 @@ A user who is not logged in lands on the public timeline at `/`. It shows all ob
 A non-authorised user can filter the timeline by taxon, page through observations, open an author's timeline by clicking their name, and open an observation's details page by clicking its timestamp. The details page shows the observation's text, location, picture and license, together with its proposals and comments. The user cannot share observations, comment or make proposals: the form for new observations is not shown, and the details page shows "Log in to add a comment" and "Log in to propose another animal" links instead. After logging in through one of these links, the user is returned to the same observation.
 
 There are three ways to authenticate:
-1. A user can register with a name, email and password, and is then logged in right away. 
-2. A user can log in with email and password, where a wrong combination shows "Invalid login attempt". 
+
+1. A user can register with a name, email and password, and is then logged in right away.
+2. A user can log in with email and password, where a wrong combination shows "Invalid login attempt".
 3. Finally, a user can log in with GitHub. The first time, the user is asked to enter an email to associate the GitHub account with Bison. Afterwards, GitHub login goes straight through. In all cases, the user ends up logged in on the public timeline.
 
 **After authentication**
@@ -157,6 +160,7 @@ In week 13 we chose our own feature (task 13.1.a): authenticated users can add a
 
 No new automated tests were added for the location. The feature was tested by hand against each acceptance criterion: no location, a short location, and one over 100 characters. Unit tests for the validation in `ObservationService` would be an obvious improvement.
 
+
 # Process
 
 ## Build, test, release, and deployment
@@ -190,12 +194,12 @@ Describe and illustrate the flow from creating an issue, through development, un
 
 
 
-#### Unresolved tasks?
+**Unresolved tasks?**
 There are no outstanding unresolved tasks listed on our project board. 
 
 There were plans to add additional functionality to observation location data, in the form of a map page. Had this page been created, the idea was also to be able to filter and sort observations through said map. This idea was not completed due to time constraints.
 
-#### From issue to main
+**From issue to main**
 
 ![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=100% }
 
@@ -209,14 +213,13 @@ But if all of the building, testing in the workflows pass smothly, the branch wo
 If the reviewer couldn't see any problems or conflicts that couldn't be resolved without issue, the branch would be merged into main, at which point the Azure deployment workflow is run. Once that workflow completes, the issue would be marked as complete.
 
 
-
 ## How to make Bison work locally
 
 <!-- Precise steps from cloning to a running system: clone command, commands to run in order, and what the examiner should see. -->
 
 **can you guys add for windows?**
 
-### Prerequisites
+**Prerequisites**
 
 Before running Bison, make sure the following software is installed:
 
@@ -225,19 +228,19 @@ Before running Bison, make sure the following software is installed:
 
 The following instructions are for **macOS/Linux**. All commands should be executed from the Bison project root unless stated otherwise.
 
-### 1. Clone the Repository
+**1. Clone the Repository**
 
 ```sh
 git clone https://github.com/ITU-BDSA2026-GROUP11/Bison.git
 ```
 
-### 2. Navigate to the Project Root
+**2. Navigate to the Project Root**
 
 ```sh
 cd Bison
 ```
 
-### 3. Restore Dependencies
+**3. Restore Dependencies**
 
 ```sh
 dotnet restore
@@ -245,7 +248,7 @@ dotnet restore
 
 This downloads the required NuGet packages.
 
-### 4. Build the Project
+**4. Build the Project**
 
 ```sh
 dotnet build
@@ -253,7 +256,7 @@ dotnet build
 
 This compiles the solution and checks for build errors.
 
-### 5. Run Bison
+**5. Run Bison**
 
 ```sh
 dotnet run --project src/Bison.Razor
@@ -271,7 +274,7 @@ Now listening on: http://localhost:5273
 Application started. Press Ctrl+C to shut down.
 ```
 
-### 6. Open the Application
+**6. Open the Application**
 
 Open a browser and navigate to the URL displayed in the terminal after `Now listening on:`.
 
@@ -283,7 +286,7 @@ http://localhost:5273
 
 The public observation page should now be accessible.
 
-### 7. Stop the Application
+**7. Stop the Application**
 
 To stop Bison, press `Ctrl+C` in the terminal running the application.
 
@@ -292,11 +295,9 @@ To stop Bison, press `Ctrl+C` in the terminal running the application.
 
 <!-- All steps to run the test suites (assume repo is already cloned). Briefly describe the kinds of tests and what they test. -->
 
-## How to Run the Test Suite Locally
-
 Bison uses xUnit for unit and integration testing, and NUnit with Playwright for end-to-end (E2E) testing. Unit tests verify individual components, while E2E tests simulate user interactions in a real browser.
 
-### Prerequisites
+**Prerequisites**
 
 Before running the tests, make sure the following software is installed:
 
@@ -312,7 +313,7 @@ winget install --id Microsoft.PowerShell --source winget
 
 All commands must be executed from the **Bison project root**, unless stated otherwise.
 
-### 1. Build the Project (All Operating Systems)
+**1. Build the Project (All Operating Systems)**
 
 ```sh
 dotnet build
@@ -320,7 +321,7 @@ dotnet build
 
 This compiles the application and test projects.
 
-### 2. Run Unit Tests (All Operating Systems)
+**2. Run Unit Tests (All Operating Systems)**
 
 ```sh
 dotnet test tests/Bison.Tests
@@ -330,9 +331,9 @@ These tests verify individual components of Bison without requiring the applicat
 
 ---
 
-### For MacOS/Linux
+**For MacOS/Linux**
 
-### 3. Install Playwright Browser
+**3. Install Playwright Browser**
 
 ```sh
 pwsh tests/Bison.E2ETests/bin/Debug/net8.0/playwright.ps1 install chromium
@@ -340,7 +341,7 @@ pwsh tests/Bison.E2ETests/bin/Debug/net8.0/playwright.ps1 install chromium
 
 This installs Chromium, which Playwright uses for browser testing.
 
-### 4. Start the E2E Application
+**4. Start the E2E Application**
 
 Open a terminal in the project root and run:
 
@@ -357,7 +358,7 @@ This starts Bison in the E2E environment using a separate SQLite test database.
 
 Keep this terminal running while executing the E2E tests.
 
-### 5. Run E2E Tests
+**5. Run E2E Tests**
 
 Open a second terminal in the project root and run:
 
@@ -367,9 +368,9 @@ dotnet test tests/Bison.E2ETests
 
 ---
 
-### For Windows (PowerShell)
+**For Windows (using PowerShell)**
 
-### 3. Install Playwright Browser
+**3. Install Playwright Browser**
 
 Open PowerShell in the Bison project root and run:
 
@@ -379,7 +380,7 @@ pwsh .\tests\Bison.E2ETests\bin\Debug\net8.0\playwright.ps1 install chromium
 
 This installs Chromium for the E2E tests.
 
-### 4. Start the E2E Application
+**4. Start the E2E Application**
 
 Open a PowerShell terminal in the project root and run:
 
@@ -395,7 +396,7 @@ This starts Bison using a separate SQLite test database.
 
 Keep this terminal running while executing the E2E tests.
 
-### 5. Run E2E Tests
+**5. Run E2E Tests**
 
 Open a second PowerShell terminal in the project root and run:
 
@@ -403,9 +404,7 @@ Open a second PowerShell terminal in the project root and run:
 dotnet test tests/Bison.E2ETests
 ```
 
----
-
-### 6. Test Results
+**6. Test Results**
 
 After running the tests, the terminal displays the number of passed, failed, and skipped tests.
 
@@ -428,26 +427,7 @@ The E2E tests use a separate `bison-e2e.db` database to avoid modifying the norm
 
 To stop the E2E application, press `Ctrl+C` in the terminal running the server.
 
----
-
-### Unit tests
-
-The unit tests cover functionality such as:
- - The addition of an observation to the database
- - The observation service returning data
- - 
-
-### Integration tests
-The integration tests cover functionality such as:
-
- - Users being able to get redirected successfully
- - Non-authorized users being unable to see the post form
- - Authorized users being able to upload images of a valid file type
- - Users being unable to upload an invalid file type that has been renamed to contain the extension for a valid file type 
-(.txt renamed to .png for example)
----
-
-### Run all Tests
+**Run all Tests**
 
 Alternatively, to run all tests, then:
 
@@ -456,6 +436,25 @@ Alternatively, to run all tests, then:
 ```sh
 dotnet test
 ```
+
+---
+
+**Unit tests**
+
+The unit tests cover functionality such as:
+ - The addition of an observation to the database
+ - The observation service returning data
+ - 
+
+**Integration tests**
+The integration tests cover functionality such as:
+
+ - Users being able to get redirected successfully
+ - Non-authorized users being unable to see the post form
+ - Authorized users being able to upload images of a valid file type
+ - Users being unable to upload an invalid file type that has been renamed to contain the extension for a valid file type 
+(.txt renamed to .png for example)
+---
 
 # Ethics
 
