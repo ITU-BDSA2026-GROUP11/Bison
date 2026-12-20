@@ -67,7 +67,7 @@ public class dummyRepository : IPostRepository
         return null;
     }
 
-    public async Task addObservation(string text, int authorID, int taxonId, string imgPath)
+    public async Task addObservation(string text, int authorID, int taxonId, string imgPath, string? imageLicense)
     {
         var TestObservation = new Observation
         {
