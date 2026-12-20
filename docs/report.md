@@ -6,6 +6,9 @@ author:
 - "Oliver Riis Schytt, olrs@itu.dk, github: Oliver327e"
 - "Torkil á Torkilsheyggi, toat@itu.dk, github: toat42"
 numbersections: true
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
 ---
 
 :::warning
@@ -184,7 +187,7 @@ There are no outstanding unresolved tasks listed on our project board.
 There were plans to add additional functionality to observation location data, in the form of a map page. Had this page been created, the idea was also to be able to filter and sort observations through said map. This idea was not completed due to time constraints.
 
 #### From issue to main
-![Development flow](docs/diagrams/Task Group_cropped.pdf) { width=100% }
+![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf) { width=100% }
 When a task was released, it would be added to the project board, along with the requirements for it's completion. 
 The tasks would then be divided amongst the group, either through volunteering or assignment by other group members. 
 Whichever group member was assigned to a given task would then create a branch in git for the task(If code was required), working on that task for a period of time, and if the task was still incomplete after some amount of time, the member would then reach out to other group member(s) for help. 
@@ -192,8 +195,7 @@ Hovever it was completed, the member would then create a pull request to the mai
 
 If any of the workflows failed at some point, it would typically mean the group member would have to go back to their code and fix the problem, potentially bringing in another group member.
 But if all of the building, testing in the workflows pass smothly, the branch would then be up for review.
-If the reviewer couldn't see any problems or conflicts that couldn't be resolved without issue, the branch would be merged into main, 
-and the issue would be marked as complete.
+If the reviewer couldn't see any problems or conflicts that couldn't be resolved without issue, the branch would be merged into main, at which point the Azure deployment workflow is run. Once that workflow completes, the issue would be marked as complete.
 
 
 
@@ -415,7 +417,7 @@ The E2E tests use a separate `bison-e2e.db` database to avoid modifying the norm
 
 To stop the E2E application, press `Ctrl+C` in the terminal running the server.
 
-***
+---
 
 ### Unit tests
 
