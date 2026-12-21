@@ -1,6 +1,8 @@
 
 name: Deploy Bison to Azure
 
+# Disabled in Github currently - we are using the main_bdsagroup11bison.yml
+
 on:
   push:
     branches:

@@ -42,7 +42,6 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
 {
     builder.Services.AddAuthentication().AddGitHub(options =>
     {
-
         options.ClientId = githubClientId;
         options.ClientSecret = githubClientSecret;
         options.CallbackPath = "/signin-github";
@@ -137,19 +136,31 @@ static async Task EnsureCourseAuthorAsync(BisonDBContext context, UserManager<Au
         return;
     }
 
-    // Existing author: preserve ID and associated posts
-    author.UserName = email;
+    // Only update the author if something needs changing
+    bool needsUpdate = false;
+
+    if (author.UserName != email ||
+        author.NormalizedUserName != userManager.NormalizeName(email) ||
+        author.NormalizedEmail != userManager.NormalizeEmail(email))
+    {
+        author.UserName = email;
+        needsUpdate = true;
+    }
 
     if (string.IsNullOrWhiteSpace(author.Name))
     {
         author.Name = name;
+        needsUpdate = true;
     }
 
-    var updateResult = await userManager.UpdateAsync(author);
-
-    if (!updateResult.Succeeded)
+    if (needsUpdate)
     {
-        throw new InvalidOperationException(string.Join("; ", updateResult.Errors.Select(e => e.Description)));
+        var updateResult = await userManager.UpdateAsync(author);
+
+        if (!updateResult.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", updateResult.Errors.Select(e => e.Description)));
+        }
     }
 
     // Give the existing author an Identity password
@@ -168,4 +179,4 @@ static async Task EnsureCourseAuthorAsync(BisonDBContext context, UserManager<Au
     }
 }
 
-public partial class Program { }
+public partial class Program {}
