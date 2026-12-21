@@ -7,7 +7,10 @@ author:
 - "Torkil á Torkilsheyggi, toat@itu.dk, github: toat42"
 numbersections: true
 header-includes:
+  - \usepackage{graphicx}
   - \usepackage{float}
+  - \usepackage{pdflscape}
+  - \usepackage{geometry}
   - \floatplacement{figure}{H}
 ---
 
@@ -68,7 +71,7 @@ The server handles requests and uses Entity Framework Core to access the SQLite 
 
 A user who is not logged in lands on the public timeline at `/`. It shows all observations, newest first, with a taxon filter and Previous/Next buttons for paging. The navigation bar contains *Public Observations*, *Register* and *Login*. The diagram below shows the typical journeys from this page.
 
-![User activities - not logged in](docs/diagrams/User activities - not logged in.pdf){ width=100% }
+![User activities - not logged in](docs/diagrams/User activities - not logged in.pdf){ width=140% }
 
 A non-authorised user can filter the timeline by taxon, page through observations, open an author's timeline by clicking their name, and open an observation's details page by clicking its timestamp. The details page shows the observation's text, location, picture and license, together with its proposals and comments. The user cannot share observations, comment or make proposals: the form for new observations is not shown, and the details page shows "Log in to add a comment" and "Log in to propose another animal" links instead. After logging in through one of these links, the user is returned to the same observation.
 
@@ -82,7 +85,7 @@ There are three ways to authenticate:
 
 Once logged in, the public timeline shows a "What did you see?" form above the observations. The navigation bar now contains *My Observations*, *Public Observations*, *About me* and a *Logout* button showing the user's name. The diagram below shows what an authenticated user can do.
 
-![User activities - logged in](docs/diagrams/User activities - logged in.pdf){ width=100% }
+![User activities - logged in](docs/diagrams/User activities - logged in.pdf){ width=140% }
 
 To share an observation, the user writes a description, selects a taxon, and can optionally add a location and a picture. A taxon is required, the text must be shorter than 200 characters, and a picture requires a Creative Commons license. If the input is invalid, an error message is shown and the user stays on the form. Otherwise, the observation appears as the newest on the public timeline. On an observation's details page, the user can add comments and propose another taxon. An empty comment shows "A comment cannot be empty.", and a proposal without a taxon shows "Please choose a valid taxon.". Valid comments and proposals appear on the page right away.
 
@@ -91,6 +94,16 @@ To share an observation, the user writes a description, selects a taxon, and can
 ## Sequence of functionality/calls trough Bison
 
 ![Bison - Sequence of Calls.pdf](docs/diagrams/Bison - Sequence of Calls.pdf){ width=100% }
+
+```{=latex}
+\clearpage
+\newgeometry{margin=1cm}
+\begin{landscape}
+\centering
+\noindent\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{docs/diagrams/Bison - Sequence of Calls.pdf}
+\end{landscape}
+\restoregeometry
+```
 
 The sequence diagram shows what happens when an unauthorized user opens the root endpoint `/` of Bison on Azure App Service.
 
@@ -411,6 +424,8 @@ dotnet test
 The unit tests cover functionality such as:
  - The addition of an observation to the database
  - The observation service returning data
+ - Filtering observations through taxon
+
 
 **Integration tests**
 The integration tests cover functionality such as:
