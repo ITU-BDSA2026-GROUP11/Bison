@@ -169,19 +169,19 @@ No new automated tests were added for the location. The feature was tested by ha
 
 <!-- UML activity diagram of the GitHub Actions workflows (build, test, release, deploy) + a brief description. -->
 
-![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ height=16cm }
+![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ height=17cm }
 
 This activity diagram shows our release workflow, where the application is first built, and the test suite run. 
 Should both of these steps succed, the workflow attempts to publish the application into executable files for Windows, Linux, and MacOs.
 When that step concludes, the workflow will then compress the published files into zip files, before creating a release with said zip files.
 
-![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ height=16cm }
+![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ width=120% }
 
 This activity diagram displays the pushing to main trigger being followed by the build and deployment jobs, each shown zoomed in.
 The build job is shown to consist of building and publishing the project, followed by an artifact being uploaded to be used in the deployment step.
 The deployment job is shown here to consist of downloading the result of the build job, followed by logging in and deploying to Azure
 
-![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ height=17cm }
+![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ height=18cm }
 
 This activity diagram shows the progression of the test workflow as triggered on git push and pull requests, with the first 3 steps being dedicated to setup, with the following 2 being the verification of the Dafny code and it's compilation into C#. 
 The immediate following step involves the restoration of dependencies before building in the next step.
@@ -199,6 +199,8 @@ Describe and illustrate the flow from creating an issue, through development, un
 There are no outstanding unresolved tasks listed on our project board. 
 
 There were plans to add additional functionality to observation location data, in the form of a map page. Had this page been created, the idea was also to be able to filter and sort observations through said map. This idea was not completed due to time constraints.
+
+\clearpage
 
 **From issue to main**
 
@@ -272,6 +274,8 @@ Now listening on: http://localhost:5273
 Application started. Press Ctrl+C to shut down.
 ```
 
+\clearpage
+
 **6. Open the Application**
 
 Open a browser and navigate to the URL displayed in the terminal after `Now listening on:`.
@@ -337,6 +341,8 @@ pwsh tests/Bison.E2ETests/bin/Debug/net8.0/playwright.ps1 install chromium
 
 This installs Chromium, which is the browser Playwright will be interacting with.
 
+\clearpage
+
 **4. Start the E2E Application**
 
 Open a terminal in the project root and run:
@@ -400,6 +406,8 @@ Open a second PowerShell terminal in the project root and run:
 dotnet test tests/Bison.E2ETests
 ```
 
+\clearpage
+
 **6. Test Results**
 
 After running the tests, the terminal displays the number of passed, failed, and skipped tests.
@@ -451,6 +459,8 @@ The integration tests cover functionality such as:
  - Authorized users being able to upload images of a valid file type
  - Users being unable to upload an invalid file type that has been renamed to contain the extension for a valid file type 
 (.txt renamed to .png for example)
+
+\clearpage
 
 # Ethics
 
