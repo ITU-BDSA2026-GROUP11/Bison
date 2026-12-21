@@ -204,7 +204,7 @@ There were plans to add additional functionality to observation location data, i
 
 **From issue to main**
 
-![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=120% }
+![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=106% }
 
 When a task was released, it would be added to the project board, along with the requirements for it's completion. 
 The tasks would then be divided amongst the group, either through volunteering or assignment by other group members. 
