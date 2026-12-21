@@ -306,9 +306,13 @@ Before running the tests, make sure the following software is installed:
 - Git
 - PowerShell 7 (`pwsh`)
 
-Powershell 7 can be installed with this command:
+Powershell 7 can be installed on Windows with this command:
 ```sh
 winget install --id Microsoft.PowerShell --source winget
+```
+And on MacOS/Linux you can use install it using Brew with this command:
+```sh
+brew install powershell
 ```
 
 All commands must be executed from the **Bison project root**, unless stated otherwise.
@@ -454,7 +458,7 @@ The unit tests cover functionality such as:
 **Integration tests**
 The integration tests cover functionality such as:
 
- - Users being able to get redirected successfully
+ - Public and authentication endpoints return successful HTTP responses.
  - Non-authorized users being unable to see the post form
  - Authorized users being able to upload images of a valid file type
  - Users being unable to upload an invalid file type that has been renamed to contain the extension for a valid file type 
