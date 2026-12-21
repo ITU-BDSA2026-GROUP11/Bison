@@ -11,24 +11,6 @@ header-includes:
   - \floatplacement{figure}{H}
 ---
 
-:::warning
-**Before you start / before hand-in**
-
-**Fill out the front page (the block at the very top between `---`):**
-- Replace `<no>` with our group number from LearnIT.
-- Fill in **name, ITU ID and GitHub handle for every member**. This is REQUIRED.
-
-**HackMD does not show everything that ends up in the PDF.** The PDF is built with pandoc, so don't be confused if:
-- The front page (title, names) is not shown here, but it **will** be in the PDF.
-- Section numbers (1, 1.1, 1.2 …) are not shown here, but they **will** be in the PDF.
-- Diagrams/images are not shown here, because they live in the repo (`docs/diagrams`, `docs/images`). They **will** be in the PDF.
-- HackMD may complain about unknown fields in the top block (e.g. `subtitle`, `numbersections`). Ignore it; pandoc uses them.
-- Grey `<!-- ... -->` notes are only visible in the editor, **not** in the PDF. They describe what each section must contain; delete them when the section is written.
-
-**Delete this box before building the PDF.**
-:::
-
-
 **Special Note:**
 
 Our group consist of only 3 members, instead of the normal 4 or 5.
@@ -37,7 +19,6 @@ This was approved by Eduard Kamburjan.
 Addationally, there has been smaller conflicts about communication and workload. This has been communicated with Eduard Kamburjan, and we recieved this acknowledgement from Eduard Kamburjan at 05/12:
 
 "That I perceive the workload distribution today as not critical enough for intervention."
-
 
 # Design and Architecture of Bison
 
@@ -55,12 +36,9 @@ Bison's domain model shows how authors, posts, observations, comments, proposals
 
 Observation, Comment and Proposal inherit from Post, while Author inherits from ASP\.NET Core IdentityUser\<int>, which handles user accounts and authentication.
 
-
-
 ## Architecture — In the small
 
 <!-- Illustrate the layers of the (onion) architecture and which parts of the code reside in which layer. -->
-
 
 ![Onion Architecture in Bison](docs/diagrams/Onion Architecture in Bison.pdf){ width=140%}
 
@@ -71,7 +49,6 @@ Bison is split into three main projects following Onion Architecture:
 **Bison.Infrastructure** handles the application logic and database operations. The services handle the functionality, while the repositories use Entity Framework Core to communicate with the SQLite database.
 
 **Bison.Razor** handles the user interface using ASP\.NET Core Razor Pages. The diagram shows which parts of the code belong to each project and how the projects depend on each other.
-
 
 ## Architecture of deployed application
 
@@ -111,7 +88,6 @@ To share an observation, the user writes a description, selects a taxon, and can
 
 *My Observations* shows the user's own observations. *About me* shows the user's account information, linked accounts (e.g. GitHub), and all their observations, comments and proposals. From here, the user can use *Forget me!* to delete their account. They can either keep their observations, which are then shown as written by "deleted user", or delete them as well. Comments and proposals are deleted in both cases. After confirming, the user is logged out and redirected to the public timeline, just as when clicking *Logout*. Browsing, filtering and viewing authors' timelines work the same way as for a non-authorised user.
 
-
 ## Sequence of functionality/calls trough Bison
 
 ![Bison - Sequence of Calls.pdf](docs/diagrams/Bison - Sequence of Calls.pdf){ width=100% }
@@ -123,8 +99,6 @@ The browser sends an HTTPS GET request, which Kestrel passes to the ASP\.NET Cor
 ASP\.NET Core then creates `PublicModel` with its dependencies through dependency injection and calls `OnGet()`. `PublicModel` asks `ObservationService` for all taxa (for the taxon filter) and the first page of 32 observations. The service calls `PostRepository`, which uses Entity Framework Core (`BisonDBContext`) to query the SQLite database and maps the results to DTOs. Afterwards, `PublicModel` loads the image licenses for the observations directly through the DbContext.
 
 The Razor view engine renders `Public.cshtml` and `_Layout.cshtml`. Because the user is not logged in, the observation form is skipped and the menu shows Register and Login. The HTML is returned with `200 OK`. The browser then requests the CSS file, icons and uploaded pictures, which are served directly by the static files middleware without touching Razor or the database. After that, the page is fully rendered.
-
-
 
 ## Own Feature
 
@@ -160,7 +134,6 @@ In week 13 we chose our own feature (task 13.1.a): authenticated users can add a
 
 No new automated tests were added for the location. The feature was tested by hand against each acceptance criterion: no location, a short location, and one over 100 characters. Unit tests for the validation in `ObservationService` would be an obvious improvement.
 
-
 # Process
 
 ## Build, test, release, and deployment
@@ -191,8 +164,7 @@ Folling the build step, the workflow installs Playwright and initiates a Bison s
 Briefly describe unresolved tasks / missing or incomplete functionality.
 
 Describe and illustrate the flow from creating an issue, through development, until merged into main. -->
-
-
+![Project board before hand-in](docs/diagrams/Project_board_final.pdf){ width=100% }
 
 **Unresolved tasks?**
 There are no outstanding unresolved tasks listed on our project board. 
@@ -212,12 +184,9 @@ If any of the workflows failed at some point, it would typically mean the group 
 But if all of the building, testing in the workflows pass smothly, the branch would then be up for review.
 If the reviewer couldn't see any problems or conflicts that couldn't be resolved without issue, the branch would be merged into main, at which point the Azure deployment workflow is run. Once that workflow completes, the issue would be marked as complete.
 
-
 ## How to make Bison work locally
 
 <!-- Precise steps from cloning to a running system: clone command, commands to run in order, and what the examiner should see. -->
-
-**can you guys add for windows?**
 
 **Prerequisites**
 
@@ -226,7 +195,7 @@ Before running Bison, make sure the following software is installed:
 - Git
 - .NET 8 SDK
 
-The following instructions are for **macOS/Linux**. All commands should be executed from the Bison project root unless stated otherwise.
+The following instructions works for macOS, Linux, and Windows. All commands should be executed from the Bison project root unless stated otherwise.
 
 **1. Clone the Repository**
 
@@ -290,7 +259,6 @@ The public observation page should now be accessible.
 
 To stop Bison, press `Ctrl+C` in the terminal running the application.
 
-
 ## How to run test suite locally
 
 <!-- All steps to run the test suites (assume repo is already cloned). Briefly describe the kinds of tests and what they test. -->
@@ -309,7 +277,6 @@ Powershell 7 can be installed with this command:
 ```sh
 winget install --id Microsoft.PowerShell --source winget
 ```
-
 
 All commands must be executed from the **Bison project root**, unless stated otherwise.
 
@@ -339,7 +306,7 @@ These tests verify individual components of Bison without requiring the applicat
 pwsh tests/Bison.E2ETests/bin/Debug/net8.0/playwright.ps1 install chromium
 ```
 
-This installs Chromium, which Playwright uses for browser testing.
+This installs Chromium, which is the browser Playwright will be interacting with.
 
 **4. Start the E2E Application**
 
@@ -368,7 +335,7 @@ dotnet test tests/Bison.E2ETests
 
 ---
 
-**For Windows (using PowerShell)**
+**For Windows**
 
 **3. Install Playwright Browser**
 
@@ -444,7 +411,6 @@ dotnet test
 The unit tests cover functionality such as:
  - The addition of an observation to the database
  - The observation service returning data
- - 
 
 **Integration tests**
 The integration tests cover functionality such as:
@@ -454,7 +420,6 @@ The integration tests cover functionality such as:
  - Authorized users being able to upload images of a valid file type
  - Users being unable to upload an invalid file type that has been renamed to contain the extension for a valid file type 
 (.txt renamed to .png for example)
----
 
 # Ethics
 
@@ -465,9 +430,7 @@ The MIT license template as listed on GitHub
 
 ## LLMs, ChatGPT, CoPilot, and others
 
-
 <!-- Which LLM(s) were used (or state none). When and how they were used, how generated code was validated, how helpful the responses were, and whether it sped up or slowed down development. -->
-
 
 We used ChatGPT to investigate an Azure database error through SSH. We did it by checking the deployed files, connection string, and migration history using Linux and Python commands, provided by ChatGPT. We discovered that an Entity Framework migration was missing. ChatGPT helped us identify the issue and suggested a solution, which we implemented and verified that solution worked correctly. The use of ChatGPT definitely speed up the time it took to troubleshoot the problem. And is a great help when you have no idea where to start looking.
 
