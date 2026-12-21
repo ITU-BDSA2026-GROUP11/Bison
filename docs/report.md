@@ -43,7 +43,7 @@ Observation, Comment and Proposal inherit from Post, while Author inherits from 
 
 <!-- Illustrate the layers of the (onion) architecture and which parts of the code reside in which layer. -->
 
-![Onion Architecture in Bison](docs/diagrams/Onion Architecture in Bison.pdf){ width=140%}
+![Onion Architecture in Bison](docs/diagrams/Onion Architecture in Bison.pdf){ width=120%}
 
 Bison is split into three main projects following Onion Architecture:
 
@@ -69,9 +69,16 @@ The server handles requests and uses Entity Framework Core to access the SQLite 
 
 **Non-authorised user**
 
-A user who is not logged in lands on the public timeline at `/`. It shows all observations, newest first, with a taxon filter and Previous/Next buttons for paging. The navigation bar contains *Public Observations*, *Register* and *Login*. The diagram below shows the typical journeys from this page.
+A user who is not logged in lands on the public timeline at `/`. It shows all observations, newest first, with a taxon filter and Previous/Next buttons for paging. The navigation bar contains *Public Observations*, *Register* and *Login*. The diagram on the next page shows the typical journeys from this page.
 
-![User activities - not logged in](docs/diagrams/User activities - not logged in.pdf){ width=140% }
+```{=latex}
+\clearpage
+\newgeometry{margin=1cm}
+\begin{center}
+\noindent\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{docs/diagrams/User activities - not logged in.pdf}
+\end{center}
+\restoregeometry
+```
 
 A non-authorised user can filter the timeline by taxon, page through observations, open an author's timeline by clicking their name, and open an observation's details page by clicking its timestamp. The details page shows the observation's text, location, picture and license, together with its proposals and comments. The user cannot share observations, comment or make proposals: the form for new observations is not shown, and the details page shows "Log in to add a comment" and "Log in to propose another animal" links instead. After logging in through one of these links, the user is returned to the same observation.
 
@@ -83,9 +90,18 @@ There are three ways to authenticate:
 
 **After authentication**
 
-Once logged in, the public timeline shows a "What did you see?" form above the observations. The navigation bar now contains *My Observations*, *Public Observations*, *About me* and a *Logout* button showing the user's name. The diagram below shows what an authenticated user can do.
+Once logged in, the public timeline shows a "What did you see?" form above the observations. The navigation bar now contains *My Observations*, *Public Observations*, *About me* and a *Logout* button showing the user's name. The diagram on the next page shows what an authenticated user can do.
 
-![User activities - logged in](docs/diagrams/User activities - logged in.pdf){ width=140% }
+```{=latex}
+\clearpage
+\newgeometry{margin=1cm}
+\begin{landscape}
+\begin{center}
+\noindent\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{docs/diagrams/User activities - logged in.pdf}
+\end{center}
+\end{landscape}
+\restoregeometry
+```
 
 To share an observation, the user writes a description, selects a taxon, and can optionally add a location and a picture. A taxon is required, the text must be shorter than 200 characters, and a picture requires a Creative Commons license. If the input is invalid, an error message is shown and the user stays on the form. Otherwise, the observation appears as the newest on the public timeline. On an observation's details page, the user can add comments and propose another taxon. An empty comment shows "A comment cannot be empty.", and a proposal without a taxon shows "Please choose a valid taxon.". Valid comments and proposals appear on the page right away.
 
@@ -93,14 +109,13 @@ To share an observation, the user writes a description, selects a taxon, and can
 
 ## Sequence of functionality/calls trough Bison
 
-![Bison - Sequence of Calls.pdf](docs/diagrams/Bison - Sequence of Calls.pdf){ width=100% }
-
 ```{=latex}
 \clearpage
 \newgeometry{margin=1cm}
 \begin{landscape}
-\centering
+\begin{center}
 \noindent\includegraphics[width=\linewidth,height=0.98\textheight,keepaspectratio]{docs/diagrams/Bison - Sequence of Calls.pdf}
+\end{center}
 \end{landscape}
 \restoregeometry
 ```
@@ -147,25 +162,26 @@ In week 13 we chose our own feature (task 13.1.a): authenticated users can add a
 
 No new automated tests were added for the location. The feature was tested by hand against each acceptance criterion: no location, a short location, and one over 100 characters. Unit tests for the validation in `ObservationService` would be an obvious improvement.
 
+
 # Process
 
 ## Build, test, release, and deployment
 
 <!-- UML activity diagram of the GitHub Actions workflows (build, test, release, deploy) + a brief description. -->
 
-![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ height=12cm }
+![Release workflow diagram](docs/diagrams/Release workflow_cropped.pdf){ height=16cm }
 
 This activity diagram shows our release workflow, where the application is first built, and the test suite run. 
 Should both of these steps succed, the workflow attempts to publish the application into executable files for Windows, Linux, and MacOs.
 When that step concludes, the workflow will then compress the published files into zip files, before creating a release with said zip files.
 
-![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ height=12cm }
+![Azure deployment](docs/diagrams/main_bdsagroup11bison_cropped.pdf){ height=16cm }
 
 This activity diagram displays the pushing to main trigger being followed by the build and deployment jobs, each shown zoomed in.
 The build job is shown to consist of building and publishing the project, followed by an artifact being uploaded to be used in the deployment step.
 The deployment job is shown here to consist of downloading the result of the build job, followed by logging in and deploying to Azure
 
-![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ height=12cm }
+![Testing workflow diagram](docs/diagrams/Test_cropped.pdf){ height=17cm }
 
 This activity diagram shows the progression of the test workflow as triggered on git push and pull requests, with the first 3 steps being dedicated to setup, with the following 2 being the verification of the Dafny code and it's compilation into C#. 
 The immediate following step involves the restoration of dependencies before building in the next step.
@@ -177,7 +193,7 @@ Folling the build step, the workflow installs Playwright and initiates a Bison s
 Briefly describe unresolved tasks / missing or incomplete functionality.
 
 Describe and illustrate the flow from creating an issue, through development, until merged into main. -->
-![Project board before hand-in](docs/diagrams/Project_board_final.pdf){ width=100% }
+![Project board before hand-in](docs/diagrams/Project_board_final.pdf){ width=110% }
 
 **Unresolved tasks?**
 There are no outstanding unresolved tasks listed on our project board. 
@@ -186,7 +202,7 @@ There were plans to add additional functionality to observation location data, i
 
 **From issue to main**
 
-![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=100% }
+![Development flow](docs/diagrams/Task_Group_flowFinal_cropped.pdf){ width=120% }
 
 When a task was released, it would be added to the project board, along with the requirements for it's completion. 
 The tasks would then be divided amongst the group, either through volunteering or assignment by other group members. 
